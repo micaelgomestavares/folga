@@ -1,0 +1,8 @@
+node_modules/
+.brandbook-browser/
+*.log
+.upstream/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.test-data/

@@ -1,0 +1,62 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and publish Windows installer
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check release tag
+        shell: pwsh
+        run: |
+          $config = Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json
+          $package = Get-Content 'package.json' -Raw | ConvertFrom-Json
+          $cargo = Get-Content 'src-tauri/Cargo.toml' -Raw
+          $cargoVersion = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
+          $versions = @($config.version, $package.version, $cargoVersion)
+          if ($versions -contains '') {
+            throw 'Could not read all project versions.'
+          }
+          if (@($versions | Select-Object -Unique).Length -ne 1) {
+            throw 'Keep package.json, src-tauri/Cargo.toml, and src-tauri/tauri.conf.json versions in sync.'
+          }
+          $expected = "v$($config.version)"
+          if ($env:GITHUB_REF_NAME -ne $expected) {
+            throw "Release tag '$env:GITHUB_REF_NAME' must match the Tauri version '$expected'."
+          }
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Folga ${{ github.ref_name }}
+          releaseBody: |
+            Windows x64 installer / Instalador para Windows x64.
+            Download the `.exe` asset below / Baixe o arquivo `.exe` abaixo.
+          releaseDraft: false
+          prerelease: false
+          generateReleaseNotes: true
+          uploadUpdaterJson: false

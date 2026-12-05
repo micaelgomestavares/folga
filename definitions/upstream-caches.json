@@ -1,0 +1,309 @@
+{
+  "upstream": "467a286826a31aeea14a5449937574ad70deb3a5",
+  "rules": [
+    {
+      "id": "npm",
+      "name": "npm cache",
+      "eco": "Node",
+      "risk": "safe",
+      "about": "Package tarballs npm keeps after every install. Nothing in your projects points here; the next install downloads what it needs.",
+      "paths": [
+        {
+          "windows": "{local}/npm-cache",
+          "unix": "{home}/.npm"
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "npm",
+        "args": [
+          "cache",
+          "clean",
+          "--force"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "npm",
+          "args": [
+            "config",
+            "get",
+            "cache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm store",
+      "eco": "Node",
+      "risk": "safe",
+      "about": "pnpm's content-addressed store. Pruning removes packages no project links to any more.",
+      "paths": [
+        "{local}/pnpm/store",
+        "{home}/Library/pnpm/store",
+        {
+          "windows": {
+            "expand": "drive-roots",
+            "tail": [
+              ".pnpm-store"
+            ]
+          }
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "pnpm",
+        "args": [
+          "store",
+          "prune"
+        ],
+        "perPathArgs": [
+          "store",
+          "prune",
+          "--store-dir",
+          "{path}"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "pnpm",
+          "args": [
+            "store",
+            "path"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn cache",
+      "eco": "Node",
+      "risk": "safe",
+      "about": "Downloaded package archives for Yarn classic and Yarn Berry's global cache.",
+      "paths": [
+        {
+          "windows": "{local}/Yarn/Cache",
+          "unix": "{cache}/Yarn"
+        },
+        "{home}/.yarn/berry/cache"
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "yarn",
+        "args": [
+          "cache",
+          "clean"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "yarn",
+          "args": [
+            "cache",
+            "dir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bun",
+      "name": "Bun install cache",
+      "eco": "Bun",
+      "risk": "safe",
+      "about": "Packages Bun has downloaded. Bun fetches them again on the next install.",
+      "paths": [
+        "{home}/.bun/install/cache"
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "bun",
+        "args": [
+          "pm",
+          "cache",
+          "rm"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "bun",
+          "args": [
+            "pm",
+            "cache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cargo",
+      "name": "Cargo registry",
+      "eco": "Rust",
+      "risk": "safe",
+      "about": "Downloaded crate archives and their unpacked sources. Cargo restores what a build needs.",
+      "paths": [
+        "{home}/.cargo/registry/cache",
+        "{home}/.cargo/registry/src"
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "pip cache",
+      "eco": "Python",
+      "risk": "safe",
+      "about": "Wheels and downloads pip keeps between installs.",
+      "paths": [
+        {
+          "windows": "{local}/pip/Cache",
+          "unix": "{cache}/pip"
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "pip",
+        "args": [
+          "cache",
+          "purge"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "pip",
+          "args": [
+            "cache",
+            "dir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uv",
+      "name": "uv cache",
+      "eco": "Python",
+      "risk": "safe",
+      "about": "uv's package cache. Virtual envs that hard-link from it keep working.",
+      "paths": [
+        {
+          "windows": "{local}/uv/cache",
+          "unix": "{home}/.cache/uv"
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "uv",
+        "args": [
+          "cache",
+          "clean"
+        ]
+      },
+      "ask": [
+        {
+          "tool": "uv",
+          "args": [
+            "cache",
+            "dir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nuget",
+      "name": "NuGet packages & HTTP cache",
+      "eco": ".NET",
+      "risk": "slow",
+      "about": "Global NuGet packages plus its HTTP and plugin caches. dotnet restore downloads what a project needs again.",
+      "paths": [
+        "{home}/.nuget/packages",
+        {
+          "windows": "{local}/NuGet/v3-cache",
+          "unix": "{xdgData}/NuGet/http-cache"
+        },
+        {
+          "windows": "{local}/NuGet/plugins-cache",
+          "unix": "{xdgData}/NuGet/plugin-cache"
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "dotnet",
+        "args": [
+          "nuget",
+          "locals",
+          "all",
+          "--clear"
+        ]
+      }
+    },
+    {
+      "id": "composer",
+      "name": "Composer cache",
+      "eco": "PHP",
+      "risk": "safe",
+      "about": "Package archives and repository metadata Composer caches.",
+      "paths": [
+        {
+          "windows": "{local}/Composer",
+          "unix": "{cache}/composer"
+        }
+      ],
+      "how": {
+        "kind": "tool",
+        "tool": "composer",
+        "args": [
+          "clear-cache"
+        ]
+      }
+    },
+    {
+      "id": "temp",
+      "name": "Temp files",
+      "eco": "System",
+      "risk": "safe",
+      "about": "Your user temp folder. Only items older than a day are removed, and anything in use is skipped.",
+      "paths": [
+        "{temp}"
+      ],
+      "how": {
+        "kind": "olderThan",
+        "hours": 24
+      },
+      "os": [
+        "windows"
+      ],
+      "junk": true
+    },
+    {
+      "id": "recycle-bin",
+      "name": "Recycle Bin",
+      "eco": "System",
+      "risk": "data",
+      "about": "Files you deleted earlier, on every drive chosen in Settings. Emptying it can't be undone.",
+      "paths": [],
+      "how": {
+        "kind": "recycleBin"
+      },
+      "junk": true,
+      "os": [
+        "windows"
+      ]
+    },
+    {
+      "id": "system-temp",
+      "name": "Windows temp",
+      "eco": "System",
+      "risk": "safe",
+      "about": "C:\\Windows\\Temp, used by installers and services. Only items older than 7 days are removed; anything in use is skipped.",
+      "paths": [
+        "{systemRoot}/Temp"
+      ],
+      "how": {
+        "kind": "admin",
+        "days": 7
+      },
+      "junk": true,
+      "os": [
+        "windows"
+      ],
+      "realOnly": true
+    }
+  ]
+}
