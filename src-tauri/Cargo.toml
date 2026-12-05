@@ -1,6 +1,6 @@
 [package]
 name = "folga"
-version = "0.1.0"
+version = "1.0.0"
 description = "Caches e temporários, com espaço para o que vem."
 authors = ["Micael"]
 license = "MIT"
