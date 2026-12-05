@@ -54,8 +54,8 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Folga ${{ github.ref_name }}
           releaseBody: |
-            Folga 1.0.0 is the first stable release.
-            Folga 1.0.0 é a primeira versão estável.
+            Folga 1.0.2 is the first stable release.
+            Folga 1.0.2 é a primeira versão estável.
 
             - Review and clean selected package caches, old temporary files, and the Recycle Bin.
             - Revise e limpe caches de pacotes, arquivos temporários antigos e a Lixeira.
